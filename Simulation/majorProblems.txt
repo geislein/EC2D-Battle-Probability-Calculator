@@ -1,0 +1,17 @@
+major problems found:
+
+initiative bonus for defender not working
+// solved
+destroyedInRound is not properly saving the destroyedInRound
+seems to be wrong when simulateBattle is called allready
+// solved
+while loop in simulateBattle is not breaking
+something is wrong with damage allocation
+// solved
+
+Best Combinations does not allways work correctly.
+// solved?
+
+Sometimes first  ship gets more damage than posssible?
+// solvEd?
+

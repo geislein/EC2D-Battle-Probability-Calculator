@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Fraktionsauswahl Eclipse</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      /* Parallax-Hintergrund (Bild später ersetzen) */
+      background: url('img/factions_background.jpg') no-repeat center center fixed;
+      background-size: cover;
+      /* Parallax-Effekt */
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    .parallax-layer {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: -1;
+      pointer-events: none;
+      /* Beispiel für weitere Layer, wenn gewünscht */
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 120px; /* Platz für Leiste und Start-Button */
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px;
+      flex: 1;
+      padding: 36px 24px 0 24px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .faction-btn {
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      border: 2px solid #4ecdc4;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      padding: 24px 12px;
+      transition: background 0.2s, transform 0.1s;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      text-align: center;
+      user-select: none;
+    }
+    .faction-btn:hover, .faction-btn:focus {
+      background: #4ecdc4;
+      color: #222;
+      transform: scale(1.05);
+      outline: none;
+    }
+
+    /* Leiste für ausgewählte Fraktionen */
+    .selected-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 70px;
+      background: rgba(30,30,40,0.95);
+      box-shadow: 0 -2px 16px rgba(0,0,0,0.2);
+      padding: 16px 24px 12px 24px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: all 0.3s;
+    }
+    .selected-bar-label {
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+    }
+    .selected-factions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+    .selected-faction-btn {
+      background: #4ecdc4;
+      color: #222;
+      border: 2px solid #fff;
+      border-radius: 10px;
+      font-size: 1rem;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+      min-width: 120px;
+      text-align: center;
+    }
+    .selected-faction-btn:hover {
+      background: #ff6b6b;
+      color: #fff;
+    }
+
+    /* Start-Button */
+    .start-btn {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 16px;
+      background: #ff6b6b;
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      padding: 18px 48px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      z-index: 20;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .start-btn:hover {
+      background: #c44536;
+      transform: translateX(-50%) scale(1.05);
+    }
+
+    /* Responsive: Leiste an die Seite bei viel Platz */
+    @media (min-width: 1100px) and (min-height: 700px) {
+      .selected-bar {
+        top: 0;
+        left: unset;
+        right: 0;
+        bottom: 0;
+        width: 320px;
+        height: auto;
+        min-height: 100vh;
+        border-radius: 0 0 0 24px;
+        box-shadow: -2px 0 16px rgba(0,0,0,0.2);
+        padding-top: 36px;
+        align-items: flex-start;
+      }
+      .selected-factions {
+        flex-direction: column;
+        gap: 16px;
+      }
+      .container {
+        padding-right: 340px;
+        padding-bottom: 0;
+      }
+      .start-btn {
+        left: unset;
+        right: 32px;
+        bottom: 36px;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="button-grid" id="factionGrid">
+      <!-- Buttons werden per JS eingefügt -->
+    </div>
+  </div>
+
+  <div class="selected-bar" id="selectedBar">
+    <div class="selected-bar-label">Teilnehmende Fraktionen</div>
+    <div class="selected-factions" id="selectedFactions">
+      <!-- Ausgewählte Buttons erscheinen hier -->
+    </div>
+  </div>
+
+  <button class="start-btn" id="startBtn">Spiel starten</button>
+
+  <script>
+    // Fraktionsnamen
+    const factions = [
+      "Terran Federation",
+      "Eridiani Empire",
+      "Hydran Progress",
+      "Planta",
+      "Orion Hegemony",
+      "Mechanema",
+      "Descendant of Draco",
+      "Exiles",
+      "Rho Indi Syndicate",
+      "Magellan",
+      "Enlightened of Lyra"
+    ];
+
+    // Zustand
+    let availableFactions = [...factions];
+    let selectedFactions = [];
+
+    const grid = document.getElementById('factionGrid');
+    const selectedFactionsDiv = document.getElementById('selectedFactions');
+
+    // Buttons initialisieren
+    function renderFactionButtons() {
+      grid.innerHTML = '';
+      availableFactions.forEach(faction => {
+        const btn = document.createElement('button');
+        btn.className = 'faction-btn';
+        btn.textContent = faction;
+        btn.onclick = () => selectFaction(faction);
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderSelectedFactions() {
+      selectedFactionsDiv.innerHTML = '';
+      selectedFactions.forEach(faction => {
+        const btn = document.createElement('button');
+        btn.className = 'selected-faction-btn';
+        btn.textContent = faction;
+        btn.onclick = () => deselectFaction(faction);
+        selectedFactionsDiv.appendChild(btn);
+      });
+    }
+
+    function selectFaction(faction) {
+      availableFactions = availableFactions.filter(f => f !== faction);
+      selectedFactions.push(faction);
+      renderFactionButtons();
+      renderSelectedFactions();
+    }
+
+    function deselectFaction(faction) {
+      selectedFactions = selectedFactions.filter(f => f !== faction);
+      availableFactions.push(faction);
+      availableFactions.sort((a, b) => factions.indexOf(a) - factions.indexOf(b)); // Ursprungsreihenfolge
+      renderFactionButtons();
+      renderSelectedFactions();
+    }
+
+    // Parallax-Effekt
+    window.addEventListener('scroll', function() {
+      // Passe den backgroundPosition-Y Wert für Parallax an
+      const scrolled = window.scrollY;
+      document.body.style.backgroundPosition = `center ${scrolled * 0.5}px`;
+    });
+
+    // Initiales Rendern
+    renderFactionButtons();
+    renderSelectedFactions();
+
+    // Start-Button (Platzhalter)
+    document.getElementById('startBtn').onclick = function() {
+      alert('Spiel wird gestartet! (Funktion wird später ergänzt)');
+    };
+  </script>
+</body>
+</html>

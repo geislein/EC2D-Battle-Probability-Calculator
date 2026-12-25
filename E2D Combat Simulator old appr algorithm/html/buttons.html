@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Button-Auswahl</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f2f2f2;
+    }
+
+    .button-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      width: 600px;
+      justify-content: center;
+    }
+
+    .image-button {
+      width: 100px;
+      height: 100px;
+      background-color: #ccc;
+      background-size: cover;
+      background-position: center;
+      border: none;
+      border-radius: 10px;
+      position: relative;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .image-button.expanded {
+      width: 200px;
+      height: 200px;
+      z-index: 2;
+    }
+
+    .confirm-button {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      padding: 8px 12px;
+      background-color: white;
+      border: 1px solid #444;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .image-button.expanded .confirm-button {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="button-container" id="buttonContainer">
+    <!-- 11 Buttons -->
+    <!-- Platzhalter-Bild: backgroundImage kannst du später setzen -->
+    <!-- Du kannst z. B. `style="background-image: url('deinBild.jpg')"` hinzufügen -->
+    <button class="image-button" style="background-image: url('bild1.jpg');" data-id="1"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="2"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="3"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="4"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="5"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="6"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="7"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="8"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="9"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="10"><span class="confirm-button">Bestätigen</span></button>
+    <button class="image-button" data-id="11"><span class="confirm-button">Bestätigen</span></button>
+  </div>
+
+  <script>
+    const container = document.getElementById('buttonContainer');
+    let expandedButton = null;
+
+    container.addEventListener('click', function(e) {
+      const clicked = e.target;
+      const isConfirm = clicked.classList.contains('confirm-button');
+      const button = clicked.closest('.image-button');
+
+      if (isConfirm && button) {
+        // Bestätigt -> Button entfernen
+        button.remove();
+        expandedButton = null;
+        return;
+      }
+
+      if (button) {
+        if (expandedButton && expandedButton !== button) {
+          expandedButton.classList.remove('expanded');
+        }
+
+        if (button.classList.contains('expanded')) {
+          // Klicke auf gleichen Button -> einklappen
+          button.classList.remove('expanded');
+          expandedButton = null;
+        } else {
+          // Button expandieren
+          button.classList.add('expanded');
+          expandedButton = button;
+        }
+      } else {
+        // Klick außerhalb -> alles zurücksetzen
+        if (expandedButton) {
+          expandedButton.classList.remove('expanded');
+          expandedButton = null;
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

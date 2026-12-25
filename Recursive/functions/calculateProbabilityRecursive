@@ -1,0 +1,97 @@
+function calculateProbabilityRecursive(
+    attackerFleet, defenderFleet, turnOrder, currentDepth, maxCalls, epsilon, currentProbability
+){
+
+/*
+    problem: wenn ich gruppen schießen lasse dann brauche ich noch binomialkoeffizienten.
+    außerdem muss ich für jede Verteilungsmöglichkeit einen eigenen Rekursionsaufruf machen.
+*/
+
+let probabilityVector = [];
+// Stores all calculated probabilities for this turn. 
+// Different probs are calculated for different decisions in damage allocation.
+// Maximum is returned as best approximation
+
+/*
+Idee: Arbeite mit Vektoren, die ähnlich wie possibleHits angeben, wie viele Würfel
+welchen Schiffstyp treffen. Dann brauche ich für jede Farbe einen eigenen Vektor.
+Diese Vektoren werden dann mit den Schleifen so verändert, dass sie gut passen. Macht
+prinzipiell keinen Unterschied, ist aber leichter zu handhaben. Zuerst brauche ich aber wie
+viele Treffer gelandet werden können.
+*/
+
+let activeShipGroup = turnOrder[0];
+turnOrder.push(turnOrder.shift());
+// Selects active ShipGroup and pushes it to the end of the vector.
+
+let maxHitsY = activeShipGroup.shipType.yellowCannons;
+let maxHitsO = activeShipGroup.shipType.orangeCannons;
+let maxHitsB = activeShipGroup.shipType.blueCannons;
+let maxHitsR = activeShipGroup.shipType.redCannons;
+// Maximum amount of hits is determined by amount of cannons (or missiles?)
+
+if(activeShipGroup.role == 'attacker') {
+    let hitRollsVector = determineHitVector(activeShipGroup.shipType.computers,defenderFleet);
+}
+
+else {
+    let hitRollsVector = determineHitVector(activeShipGroup.shipType.computers,attackerFleet);
+}
+// Determines 
+
+/*
+Schleifen sind hier das interessante.
+Wie sind die Grenzen zu wählen? 
+Für jeden Schleifendurchlauf wird ein Klon erstellt und die Funktion rekursiv nochmal aufgerufen.
+Für jede Würfelart eine Schleife?
+Für jede gegnerische Schiffsart eine Schleife?
+In jeder Schleife wird jede Möglichkeit durchgegangen, dem Laufindex entsprechend viele
+Würfel auf den dem Laufindex entsprechenden Schiffstyp zu verteilen.
+Würfel pro Typ haben aber immer eine fixe Anzahl.
+Aber Achtung bestimmte Ergebnisse können bestimmte Typen nicht treffen
+wegen unterschiedlichen Schilden.
+
+VL etwas besser, weil übersichtlicher:
+1) Gehe die möglichen Anzahlen aller gelben 6er, dann aller 5er usw. durch. Damit kann dann explizit
+in Unterfunktionen gearbeitet werden. Das Problem, das dabei auftritt, ist dass sich die Wahrscheinlichkeit
+für mehrere Schleifendurchläufe nicht unterscheidet, wegen der Computerwerte. D.h.: es wird bei 0 6ern
+und alles 1ern der Schleifendurchlauf gestartet. Oder es werden vorher Trefferbereiche über die Schildwerte
+der verteidigenden Flotte angelegt und diese dann durchiteriert. Dabei sind bis zu 4 unterschiedliche
+Trefferbereiche möglich, weil die anvisierte Flotte 4 unterschiedliche Typen mit 4 unterschiedlichen 
+Schildwerten haben kann.
+2) Jetzt erst werden alle möglichen Wahrscheinlichkeiten durchgerechnet.
+
+
+
+Schleife mit Treffertypen:
+gelbe Treffer von 0 bis max Treffer
+    davon für Typ 1 von 0 bis max Treffer
+        davon für Typ 2 von 0 bis max Treffer - Treffer Typ 1
+            davon für Typ 3 von 0 bis max Treffer - Treffer Typ 1 & 2
+                davon für Typ 4 von 0 bis max Treffer - Treffer Typ 1,2 & 3
+    
+Wiederholen für andere Würfelarten, gelbe Treffer gehören aber in die letzte Ebene. Hier muss noch
+berechnet werden, wie groß die Wahrscheinlichkeit ist.
+
+Besser wäre, nach Schaden zu iterieren. Aber die Wahrscheinlichkeitskoeffizienten sind dann zu
+kompliziert. Es sei denn ich habe eine Funktion, die das im Nachhinein berechnet. Die extra
+Laufzeit lässt sich durch eine stark verminderte Zahl der Iterationen rechtfertigen. Es hilft auf
+jeden Fall besser den Überblick zu bewahren.
+
+*/
+
+// Folgendes kommt dann in die letzte Schleifenebene
+let a = attackerFleet.clone;
+let d = attackerFleet.clone;
+let t = turnOrder.clone;
+
+calculateProbabilityRecursive(a, d, t, currentDepth + 1, maxCalls, epsilon)
+// bis hierhin
+
+// return currentProbability * sum(y,0,maxHitsY) sum(r,0,maxHitsR) ... binom(# rolled y dice over y)
+/*
+Achtung, was ist mit Treffern, die nur bestimmte Schiffstypen wegen Schilden treffen können?
+Die soltlen vorher abgehandelt werden in einer eigenen Schleife.
+*/
+
+}
